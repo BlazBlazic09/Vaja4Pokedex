@@ -7,6 +7,7 @@ export default function HomeScreen() {
   const [pokemons, setPokemons] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     getPokemons();
@@ -27,6 +28,7 @@ export default function HomeScreen() {
       setPokemons(pokemonList);
     } catch (error) {
       console.log("Napaka:", error);
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -41,6 +43,14 @@ export default function HomeScreen() {
       <View style={styles.container}>
         <ActivityIndicator size="large" color="white" />
         <Text style={styles.text}>Nalaganje...</Text>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.text}>Prišlo je do napake. Poskusi znova.</Text>
       </View>
     );
   }
@@ -82,5 +92,5 @@ const styles = StyleSheet.create({
   card: { flex: 1, backgroundColor: "#222", margin: 8, padding: 15, borderRadius: 12, alignItems: "center" },
   image: { width: 100, height: 100 },
   name: { fontSize: 16, fontWeight: "bold", marginTop: 5, color: "white" },
-  text: { color: "white" },
+  text: { color: "white", fontSize: 16 },
 });
