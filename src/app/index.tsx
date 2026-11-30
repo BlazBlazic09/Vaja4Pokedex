@@ -1,9 +1,11 @@
+
 import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Image, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Image, StyleSheet, Text, TextInput, View } from "react-native";
 
 export default function HomeScreen() {
   const [pokemons, setPokemons] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     getPokemons();
@@ -29,7 +31,7 @@ export default function HomeScreen() {
     }
   };
 
-   if (loading) {
+  if (loading) {
     return (
       <View style={styles.container}>
         <ActivityIndicator size="large" color="red" />
@@ -41,6 +43,13 @@ export default function HomeScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Pokédex</Text>
+
+      <TextInput
+        style={styles.search}
+        placeholder="Išči Pokémona..."
+        value={search}
+        onChangeText={setSearch}
+      />
 
       <FlatList
         data={pokemons}
@@ -58,8 +67,9 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#000000", padding: 15 },
-  title: { fontSize: 32, fontWeight: "bold", textAlign: "center", marginVertical: 20, color: "white" },
+  container: { flex: 1, backgroundColor: "#f2f2f2", padding: 15 },
+  title: { fontSize: 32, fontWeight: "bold", textAlign: "center", marginVertical: 20 },
+  search: { backgroundColor: "white", padding: 12, borderRadius: 10, marginBottom: 10 },
   card: { flex: 1, backgroundColor: "white", margin: 8, padding: 15, borderRadius: 12, alignItems: "center" },
   image: { width: 100, height: 100 },
   name: { fontSize: 16, fontWeight: "bold", marginTop: 5 },
