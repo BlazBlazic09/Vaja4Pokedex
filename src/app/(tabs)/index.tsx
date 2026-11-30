@@ -1,6 +1,7 @@
 
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Image, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 export default function HomeScreen() {
   const [pokemons, setPokemons] = useState<any[]>([]);
@@ -31,11 +32,15 @@ export default function HomeScreen() {
     }
   };
 
+  const filteredPokemons = pokemons.filter((pokemon) =>
+    pokemon.name.toLowerCase().includes(search.toLowerCase())
+  );
+
   if (loading) {
     return (
       <View style={styles.container}>
-        <ActivityIndicator size="large" color="red" />
-        <Text>Nalaganje...</Text>
+        <ActivityIndicator size="large" color="white" />
+        <Text style={styles.text}>Nalaganje...</Text>
       </View>
     );
   }
@@ -47,19 +52,23 @@ export default function HomeScreen() {
       <TextInput
         style={styles.search}
         placeholder="Išči Pokémona..."
+        placeholderTextColor="gray"
         value={search}
         onChangeText={setSearch}
       />
 
       <FlatList
-        data={pokemons}
+        data={filteredPokemons}
         keyExtractor={(item) => item.id.toString()}
         numColumns={2}
         renderItem={({ item }) => (
-          <View style={styles.card}>
+          <Pressable
+            style={styles.card}
+            onPress={() => router.push({ pathname: "/pokemon", params: { name: item.name } } as any)}
+          >
             <Image source={{ uri: item.sprites.front_default }} style={styles.image} />
             <Text style={styles.name}>{item.name.toUpperCase()}</Text>
-          </View>
+          </Pressable>
         )}
       />
     </View>
@@ -67,10 +76,11 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f2f2f2", padding: 15 },
-  title: { fontSize: 32, fontWeight: "bold", textAlign: "center", marginVertical: 20 },
-  search: { backgroundColor: "white", padding: 12, borderRadius: 10, marginBottom: 10 },
-  card: { flex: 1, backgroundColor: "white", margin: 8, padding: 15, borderRadius: 12, alignItems: "center" },
+  container: { flex: 1, backgroundColor: "black", padding: 15 },
+  title: { fontSize: 32, fontWeight: "bold", textAlign: "center", marginVertical: 20, color: "white" },
+  search: { backgroundColor: "#222", color: "white", padding: 12, borderRadius: 10, marginBottom: 10 },
+  card: { flex: 1, backgroundColor: "#222", margin: 8, padding: 15, borderRadius: 12, alignItems: "center" },
   image: { width: 100, height: 100 },
-  name: { fontSize: 16, fontWeight: "bold", marginTop: 5 },
+  name: { fontSize: 16, fontWeight: "bold", marginTop: 5, color: "white" },
+  text: { color: "white" },
 });
