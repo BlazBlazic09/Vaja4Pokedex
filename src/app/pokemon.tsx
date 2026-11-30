@@ -7,6 +7,7 @@ export default function PokemonScreen() {
   const { name } = useLocalSearchParams();
   const [pokemon, setPokemon] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     getPokemon();
@@ -20,6 +21,7 @@ export default function PokemonScreen() {
       setPokemon(data);
     } catch (error) {
       console.log("Napaka:", error);
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -34,19 +36,23 @@ export default function PokemonScreen() {
     );
   }
 
+  if (error || !pokemon) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.text}>Prišlo je do napake. Poskusi znova.</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Podrobnosti Pokémona</Text>
 
-      {pokemon && (
-        <>
-          <Image source={{ uri: pokemon.sprites.front_default }} style={styles.image} />
-          <Text style={styles.name}>{pokemon.name.toUpperCase()}</Text>
-          <Text style={styles.text}>Višina: {pokemon.height / 10} m</Text>
-          <Text style={styles.text}>Teža: {pokemon.weight / 10} kg</Text>
-          <Text style={styles.text}>Tip: {pokemon.types.map((type: any) => type.type.name).join(", ")}</Text>
-        </>
-      )}
+      <Image source={{ uri: pokemon.sprites.front_default }} style={styles.image} />
+      <Text style={styles.name}>{pokemon.name.toUpperCase()}</Text>
+      <Text style={styles.text}>Višina: {pokemon.height / 10} m</Text>
+      <Text style={styles.text}>Teža: {pokemon.weight / 10} kg</Text>
+      <Text style={styles.text}>Tip: {pokemon.types.map((type: any) => type.type.name).join(", ")}</Text>
     </View>
   );
 }

@@ -1,13 +1,14 @@
 
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native";
 
 export default function HomeScreen() {
   const [pokemons, setPokemons] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [error, setError] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     getPokemons();
@@ -15,12 +16,24 @@ export default function HomeScreen() {
 
   const getPokemons = async () => {
     try {
+      setError(false);
+
       const response = await fetch("https://pokeapi.co/api/v2/pokemon?limit=20");
+
+      if (!response.ok) {
+        throw new Error("Napaka pri pridobivanju Pokémonov");
+      }
+
       const data = await response.json();
 
       const pokemonList = await Promise.all(
         data.results.map(async (pokemon: any) => {
           const res = await fetch(pokemon.url);
+
+          if (!res.ok) {
+            throw new Error("Napaka pri pridobivanju Pokémona");
+          }
+
           return await res.json();
         })
       );
@@ -31,7 +44,13 @@ export default function HomeScreen() {
       setError(true);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
+  };
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    getPokemons();
   };
 
   const filteredPokemons = pokemons.filter((pokemon) =>
@@ -71,6 +90,14 @@ export default function HomeScreen() {
         data={filteredPokemons}
         keyExtractor={(item) => item.id.toString()}
         numColumns={2}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="white"
+            colors={["white"]}
+          />
+        }
         renderItem={({ item }) => (
           <Pressable
             style={styles.card}
