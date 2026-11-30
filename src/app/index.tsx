@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { View, Text, FlatList, Image, ActivityIndicator, StyleSheet } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, FlatList, Image, Text, View } from "react-native";
 
 export default function HomeScreen() {
   const [pokemons, setPokemons] = useState<any[]>([]);
@@ -28,3 +28,31 @@ export default function HomeScreen() {
       setLoading(false);
     }
   };
+
+   if (loading) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" color="red" />
+        <Text>Nalaganje...</Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Pokédex</Text>
+
+      <FlatList
+        data={pokemons}
+        keyExtractor={(item) => item.id.toString()}
+        numColumns={2}
+        renderItem={({ item }) => (
+          <View style={styles.card}>
+            <Image source={{ uri: item.sprites.front_default }} style={styles.image} />
+            <Text style={styles.name}>{item.name.toUpperCase()}</Text>
+          </View>
+        )}
+      />
+    </View>
+  );
+}
